@@ -1,0 +1,9 @@
+{
+  "appId": "com.wildernessera.zombie",
+  "appName": "荒野纪元：丧尸围城",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
