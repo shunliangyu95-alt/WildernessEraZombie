@@ -1,0 +1,8 @@
+{
+  "name": "荒野纪元：丧尸围城",
+  "short_name": "荒野纪元",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#101820"
+}
