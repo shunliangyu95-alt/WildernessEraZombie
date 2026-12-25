@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101710">
-<link rel="manifest" href="manifest.webmanifest">
-<title>荒野纪元：丧尸围城 0.2</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<title>荒野纪元：丧尸围城</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101710;color:#fff;font-family:system-ui,"Microsoft YaHei",sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101710;color:#fff;font-family:system-ui,"Microsoft YaHei",sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
 #hud{position:fixed;top:env(safe-area-inset-top,8px);left:10px;right:10px;z-index:5;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
 .panel{background:#071008c9;border:1px solid #9eaf9166;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.55;backdrop-filter:blur(5px);text-shadow:0 1px 2px #000}
-#stats{min-width:155px}#objective{max-width:48%;text-align:right}
+#stats{min-width:155px}
+#objective{max-width:48%;text-align:right}
 #centerMsg{position:fixed;left:50%;top:43%;transform:translate(-50%,-50%);z-index:6;text-align:center;font-weight:700;text-shadow:0 2px 5px #000;pointer-events:none}
 #controls{position:fixed;inset:0;z-index:7;pointer-events:none}
 #joy{position:absolute;left:22px;bottom:calc(25px + env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;border:2px solid #ffffff66;background:#ffffff18;pointer-events:auto;touch-action:none}
@@ -23,106 +26,57 @@ button:active{background:#62764f}
 #hint{position:fixed;bottom:calc(178px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;background:#071008b8;padding:6px 10px;border-radius:8px;font-size:12px;white-space:nowrap;pointer-events:none}
 #start,#dead{position:fixed;inset:0;z-index:20;background:linear-gradient(#091109e8,#091109f2),radial-gradient(ellipse at center,#4c6041,#091109);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
 .dialog{max-width:440px;width:100%;background:#101b12;border:1px solid #8b9a7766;border-radius:18px;padding:24px;box-shadow:0 15px 60px #0009}
-h1{font-size:26px;margin:0 0 6px}p{color:#c6d0bf;line-height:1.6;font-size:14px}
+h1{font-size:26px;margin:0 0 6px}
+p{color:#c6d0bf;line-height:1.6;font-size:14px}
 .primary{width:100%;background:#566f43;border:0;margin-top:12px;height:52px}
 .small{font-size:11px;color:#9cac92}
-@media(min-width:800px){#joy{width:160px;height:160px}#knob{left:50px;top:50px}}
+@media(min-width:800px){
+ #joy{width:160px;height:160px}
+ #knob{left:50px;top:50px}
+}
 </style>
 </head>
 <body>
 <div id="game"></div>
+
 <div id="hud">
  <div class="panel" id="stats">生命 100<br>饥饿 100<br>口渴 100</div>
  <div class="panel" id="objective">荒野生存 · 第 1 天<br>寻找物资，避开丧尸</div>
 </div>
+
 <div id="centerMsg"></div>
 <div id="hint">左侧摇杆移动 · 右侧拖动视角</div>
+
 <div id="controls">
  <div id="joy"><div id="knob"></div></div>
  <div id="lookzone"></div>
  <div class="actions">
-  <button id="attack">攻击</button><button id="collect">采集</button>
-  <button id="run">奔跑：关</button><button id="use">使用食物/水</button>
+  <button id="attack">攻击</button>
+  <button id="collect">采集</button>
+  <button id="run">奔跑：关</button>
+  <button id="use">使用食物/水</button>
  </div>
 </div>
-<div id="start"><div class="dialog">
- <h1>荒野纪元：丧尸围城</h1>
- <div class="small">移动端 3D 生存原型 · 0.2</div>
- <p>文明崩塌后的第一天。你在森林边缘醒来。搜集补给，留意附近的感染者。天黑以后，危险会增加。</p>
- <p>操作：左侧摇杆移动，右侧区域滑动转向。靠近木箱或补给按「采集」，丧尸靠近时按「攻击」。</p>
- <button class="primary" id="startBtn">进入荒野</button>
- <p class="small">建议横屏游玩 · 需要支持 WebGL 的现代安卓浏览器</p>
- </div></div>
-<div id="dead" style="display:none"><div class="dialog"><h1>你倒下了</h1><p>这片荒野没有给你第二次机会……</p><button class="primary" id="restart">重新开始</button></div></div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-const root=document.querySelector('#game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa58c);scene.fog=new THREE.FogExp2(0x9aa58c,.012);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,220);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc8d8e8,0x283322,2));
-const sun=new THREE.DirectionalLight(0xffe2b0,2.1);sun.position.set(-35,60,20);scene.add(sun);
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const groundMat=mat(0x34452e),trunkMat=mat(0x493626),leafMat=mat(0x1c3821),concrete=mat(0x55564f),rust=mat(0x65483a),zskin=mat(0x687c58),dark=mat(0x252a25),supplyMat=mat(0x9b6a32);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
-const grid=new THREE.GridHelper(220,55,0x46553c,0x3c4a35);grid.position.y=-.06;scene.add(grid);
-function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);scene.add(o);return o}
-function tree(x,z,s=1){let t=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.36*s,3.2*s,6),trunkMat);t.position.set(x,1.6*s,z);scene.add(t);let c=new THREE.Mesh(new THREE.ConeGeometry(1.65*s,4.2*s,7),leafMat);c.position.set(x,4.2*s,z);scene.add(c)}
-let seed=9;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let i=0;i<105;i++){let x=(rand()-.5)*180,z=(rand()-.5)*180;if(Math.hypot(x,z)<13)continue;tree(x,z,.7+rand()*.65)}
-// abandoned roadside building
-box(16,1.5,-7,13,3,11,concrete);box(16,3.25,-7,14,.45,12,rust);box(9.4,1.1,-1.45,.4,2.2,1.4,dark);
-for(let i=0;i<5;i++){box(16+i*2.2,.15,4,1.2,.3,1.2,dark)}
-// road strip
-box(0,.005,25,7,.03,100,mat(0x30332e));
-// player state
-const player={pos:new THREE.Vector3(0,0,0),yaw:0,pitch:0,health:100,hunger:100,thirst:100,wood:0,food:0,water:0,run:false};
-camera.position.set(0,1.65,0);
-const pickups=[];
-function pickup(x,z,type){const color=type==='木材'?0x98612e:type==='食物'?0x9d3f2c:type==='饮水'?0x3d83bb:0x858b8b;let mesh=new THREE.Mesh(type==='石头'?new THREE.DodecahedronGeometry(.45):new THREE.BoxGeometry(.75,.65,.65),mat(color));mesh.position.set(x,.48,z);scene.add(mesh);pickups.push({mesh,type})}
-for(let i=0;i<20;i++){let x=(rand()-.5)*85,z=(rand()-.5)*85;if(Math.hypot(x,z)<8)continue;pickup(x,z,i%3===0?'石头':'木材')}
-pickup(14,-2,'食物');pickup(18,-2,'饮水');pickup(12,-2,'木材');
-const zombies=[];
-function zombie(x,z){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.78,4,7),zskin);body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.3,8,7),zskin);head.position.y=1.82;g.add(head);const eyeMat=new THREE.MeshBasicMaterial({color:0xaa241b});for(let s of [-1,1]){let e=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),eyeMat);e.position.set(s*.11,1.86,-.25);g.add(e)}const armGeo=new THREE.BoxGeometry(.18,.8,.18);for(let s of [-1,1]){let a=new THREE.Mesh(armGeo,dark);a.position.set(s*.52,1.1,-.08);a.rotation.x=-.7;g.add(a)}g.position.set(x,0,z);scene.add(g);zombies.push({g,hp:100,hit:0})}
-for(let i=0;i<7;i++){let a=rand()*Math.PI*2,d=18+rand()*32;zombie(Math.cos(a)*d,Math.sin(a)*d)}
-// touch controls
-const joy=document.querySelector('#joy'),knob=document.querySelector('#knob'),look=document.querySelector('#lookzone');
-let joyVec={x:0,y:0},joyId=null,lookId=null,lastLook={x:0,y:0};
-joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e)});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
-function moveJoy(e){let r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.38),y=(e.clientY-r.top-r.height/2)/(r.height*.38);let l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joyVec={x,y};knob.style.transform=`translate(${x*43}px,${y*43}px)`}
-function releaseJoy(e){if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.transform='translate(0,0)'}}
-joy.addEventListener('pointerup',releaseJoy);joy.addEventListener('pointercancel',releaseJoy);
-look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastLook={x:e.clientX,y:e.clientY};look.setPointerCapture(lookId)});
-look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;let dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;lastLook={x:e.clientX,y:e.clientY};player.yaw-=dx*.004;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.0035)});
-look.addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});look.addEventListener('pointercancel',e=>lookId=null);
-document.querySelector('#run').onclick=()=>{player.run=!player.run;document.querySelector('#run').textContent='奔跑：'+(player.run?'开':'关')};
-let msgTimer=0;function message(s){const el=document.querySelector('#centerMsg');el.textContent=s;msgTimer=2}
-function forward(){return new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw))}
-function attack(){let f=forward(),best=null,bd=2.8;for(const z of zombies){let v=z.g.position.clone().sub(player.pos);v.y=0;let d=v.length();if(d<bd&&v.normalize().dot(f)>.25){best=z;bd=d}}if(best){best.hp-=45;best.g.scale.setScalar(best.hp>0?.92:0.01);if(best.hp<=0){scene.remove(best.g);zombies.splice(zombies.indexOf(best),1);message('感染者已被击倒')}else message('命中感染者')}else message('没有击中目标')}
-function collect(){let best=-1,bd=3.2;pickups.forEach((p,i)=>{let d=p.mesh.position.distanceTo(new THREE.Vector3(player.pos.x,.5,player.pos.z));if(d<bd){bd=d;best=i}});if(best<0){message('附近没有可采集物资');return}let p=pickups[best];if(p.type==='木材')player.wood+=2;if(p.type==='石头')player.wood+=1;if(p.type==='食物')player.food++;if(p.type==='饮水')player.water++;scene.remove(p.mesh);pickups.splice(best,1);message('获得 '+p.type)}
-function useSupply(){if(player.food>0&&player.hunger<90){player.food--;player.hunger=Math.min(100,player.hunger+32);message('食用罐头，饥饿缓解')}else if(player.water>0&&player.thirst<90){player.water--;player.thirst=Math.min(100,player.thirst+38);message('饮用净水，口渴缓解')}else message('没有需要使用的补给')}
-document.querySelector('#attack').onclick=attack;document.querySelector('#collect').onclick=collect;document.querySelector('#use').onclick=useSupply;
-document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').style.display='none';last=performance.now();requestAnimationFrame(loop)};
-document.querySelector('#restart').onclick=()=>location.reload();
-let last=0,elapsed=0,day=0;
-function loop(now){if(player.health<=0){document.querySelector('#dead').style.display='flex';return}let dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;
-let f=forward(),right=new THREE.Vector3(-f.z,0,f.x);let move=right.multiplyScalar(joyVec.x).add(f.multiplyScalar(-joyVec.y));if(move.length()>1)move.normalize();
-let speed=player.run?6.0:3.6;player.pos.addScaledVector(move,speed*dt);
-player.pos.x=Math.max(-100,Math.min(100,player.pos.x));player.pos.z=Math.max(-100,Math.min(100,player.pos.z));
-camera.position.set(player.pos.x,1.65,player.pos.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
-zombies.forEach(z=>{let v=player.pos.clone().sub(z.g.position);v.y=0;let d=v.length();if(d<24){v.normalize();z.g.position.addScaledVector(v,(d>1.35?1.15:.0)*dt);z.g.rotation.y=Math.atan2(v.x,v.z);if(d<1.55){z.hit-=dt;if(z.hit<=0){player.health=Math.max(0,player.health-7);z.hit=1.35;message('你正在受到感染者攻击！')}}}});
-if(Math.floor(elapsed/5)!==Math.floor((elapsed-dt)/5)){player.hunger=Math.max(0,player.hunger-.65);player.thirst=Math.max(0,player.thirst-1.0);if(player.hunger===0||player.thirst===0)player.health=Math.max(0,player.health-.8)}
-// subtle day-night lighting cycle
-let phase=(elapsed/150)%1;let daylight=.45+.55*Math.max(0,Math.sin(phase*Math.PI*2+0.7));sun.intensity=.35+1.8*daylight;scene.fog.color.setHSL(.25,.12,.18+.35*daylight);scene.background.copy(scene.fog.color);
-document.querySelector('#stats').innerHTML=`生命 ${player.health.toFixed(0)}<br>饥饿 ${player.hunger.toFixed(0)}<br>口渴 ${player.thirst.toFixed(0)}<br>木材 ${player.wood} · 石头 ${player.wood>0?'可用':''}<br>食物 ${player.food} · 水 ${player.water}`;
-document.querySelector('#objective').innerHTML=`荒野生存 · 第 ${1+Math.floor(elapsed/150)} 天<br>感染者剩余：${zombies.length} · 补给点：${pickups.length}`;
-if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)document.querySelector('#centerMsg').textContent=''}
-renderer.render(scene,camera);requestAnimationFrame(loop)}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
-</body></html>
+
+<div id="start">
+ <div class="dialog">
+  <h1>荒野纪元：丧尸围城</h1>
+  <div class="small">移动端 3D 生存原型 · 修复版</div>
+  <p>文明崩塌后的第一天。你在森林边缘醒来。搜集补给，留意附近的感染者。天黑以后，危险会增加。</p>
+  <p>操作：左侧摇杆移动，右侧区域滑动转向。靠近物资按「采集」，丧尸靠近时按「攻击」。</p>
+  <button class="primary" id="startBtn">进入荒野</button>
+  <p class="small">建议横屏游玩 · 需要支持 WebGL 的现代安卓浏览器</p>
+ </div>
+</div>
+
+<div id="dead" style="display:none">
+ <div class="dialog">
+  <h1>你倒下了</h1>
+  <p>这片荒野没有给你第二次机会……</p>
+  <button class="primary" id="restart">重新开始</button>
+ </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
